@@ -331,3 +331,7 @@ pub fn spec() -> AppSpec<State> {
 pub fn start() {
     rune::App::new(spec()).run();
 }
+
+// The JNI entry point the Android host activity calls.
+#[cfg(target_os = "android")]
+rune::android_main!(start);

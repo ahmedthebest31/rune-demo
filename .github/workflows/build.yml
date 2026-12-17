@@ -1,0 +1,89 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: Windows executable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: "1.99.1"
+      - name: Build
+        run: cargo build --release --bin a11y-demo
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target\release\a11y-demo.exe dist\
+          $readme = @(
+            "Rune accessibility demo - Windows build",
+            "",
+            "Run a11y-demo.exe by pressing Enter on it, or from a terminal:",
+            "    .\a11y-demo.exe",
+            "",
+            "Sign in with:  username ahmed  /  password ahmed",
+            "There is no backend and no network access. Nothing is stored.",
+            "",
+            "This is a demo that uses the Rune UI framework to test screen reader support.",
+            "It is not the Rune framework itself and is not affiliated with anomalyco."
+          ) -join "`r`n"
+          Set-Content -Path dist\README-windows.txt -Value $readme -Encoding UTF8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rune-demo-windows
+          path: dist
+
+  web:
+    name: Web (WebAssembly)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: "1.99.1"
+          target: wasm32-unknown-unknown
+      - name: Install wasm-bindgen
+        run: cargo install wasm-bindgen-cli --version 0.2.129 --locked
+      - name: Build
+        run: cargo build --release --lib --target wasm32-unknown-unknown --no-default-features -p a11y-demo
+      - name: Bindgen
+        run: |
+          mkdir -p dist
+          wasm-bindgen --target web --no-typescript --out-dir dist --out-name a11y_demo \
+            target/wasm32-unknown-unknown/release/a11y_demo.wasm
+      - name: Write the page and the local launcher
+        run: |
+          cat > dist/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+          <meta name="color-scheme" content="dark">
+          <title>Rune Login Demo</title>
+          <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101014;color:#e8e8ee;font:16px system-ui}#status{padding:24px}:focus-visible{outline:2px solid Highlight;outline-offset:2px}</style>
+          <main id="status" aria-live="polite">Loading...</main>
+          <script type="module">
+          import init from './a11y_demo.js';
+          try {
+              await init({ module_or_path: './a11y_demo_bg.wasm' });
+              document.querySelector('#status').remove();
+          } catch (error) {
+              document.querySelector('#status').textContent = String(error);
+              console.error(error);
+          }
+          </script>
+          </html>
+          HTML
+          cp packaging/serve.ps1 dist/
+          cp "packaging/Open the demo.bat" dist/
+          cp packaging/README-web.txt dist/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rune-demo-web
+          path: dist

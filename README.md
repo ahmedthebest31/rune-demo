@@ -8,6 +8,7 @@ One dark-mode login screen: a heading, a username field, a masked password field
 
 - **Windows**: unzip `rune-demo-windows.zip` and press Enter on `a11y-demo.exe`.
 - **Web**: unzip `rune-demo-web.zip` and double-click `Open the demo.bat`, then it opens `http://localhost:8765/`.
+- **Android**: install `rune-demo-android.apk` (arm64-v8a, release build signed with a debug key). Allow installing from an unknown source when the phone asks.
 
 Downloads are on the [releases page](https://github.com/ahmedthebest31/rune-demo/releases).
 

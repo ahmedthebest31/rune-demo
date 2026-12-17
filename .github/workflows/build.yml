@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     name: Windows executable
@@ -24,7 +27,7 @@ jobs:
           $readme = @(
             "Rune accessibility demo - Windows build",
             "",
-            "Run a11y-demo.exe by pressing Enter on it, or from a terminal:",
+            "Press Enter on a11y-demo.exe to run it, or from a terminal:",
             "    .\a11y-demo.exe",
             "",
             "Sign in with:  username ahmed  /  password ahmed",
@@ -34,10 +37,17 @@ jobs:
             "It is not the Rune framework itself and is not affiliated with anomalyco."
           ) -join "`r`n"
           Set-Content -Path dist\README-windows.txt -Value $readme -Encoding UTF8
+          Compress-Archive -Path dist\* -DestinationPath rune-demo-windows.zip -Force
       - uses: actions/upload-artifact@v4
         with:
           name: rune-demo-windows
-          path: dist
+          path: rune-demo-windows.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: build ${{ github.run_number }}
+          prerelease: true
+          files: rune-demo-windows.zip
 
   web:
     name: Web (WebAssembly)
@@ -83,7 +93,14 @@ jobs:
           cp packaging/serve.ps1 dist/
           cp "packaging/Open the demo.bat" dist/
           cp packaging/README-web.txt dist/README.txt
+          cd dist && zip -qr ../rune-demo-web.zip . && cd ..
       - uses: actions/upload-artifact@v4
         with:
           name: rune-demo-web
-          path: dist
+          path: rune-demo-web.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: build ${{ github.run_number }}
+          prerelease: true
+          files: rune-demo-web.zip

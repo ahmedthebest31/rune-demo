@@ -25,5 +25,3 @@ rune = { git = "https://github.com/anomalyco/rune", rev = "10509260641a15cb507f1
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.129"
-
-[workspace]

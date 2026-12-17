@@ -178,6 +178,10 @@ jobs:
           print("member added:", '"examples/a11y-demo"' in open(p).read())
           PYEOF
       - name: Build the APK
+        env:
+          # Upstream Rune at this revision trips its own deny-level lints on the Android target
+          # (unused imports in macOS-only shader code). Cap lints so the build can proceed.
+          RUSTFLAGS: "--cap-lints allow"
         run: cd rune && bash scripts/android-run.sh --build-only --release --abi arm64-v8a examples/a11y-demo
       - name: Package
         run: |

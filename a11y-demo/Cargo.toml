@@ -1,0 +1,29 @@
+[package]
+name = "a11y-demo"
+version = "0.0.1"
+edition = "2024"
+publish = false
+description = "Small dark-mode login screen built with the Rune UI framework to test screen reader support"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["desktop-tooling"]
+# Headless snapshot/tree tooling (--snap, --tree) is only useful in the desktop binary.
+desktop-tooling = ["rune/headless", "rune/devtools", "rune/json"]
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "10509260641a15cb507f1118f4f743701a63437d", default-features = false, features = [
+    "full-runtime",
+    "accessibility",
+    "a11y-tree",
+    "text-edit",
+    "text-full",
+    "embedded-fonts",
+] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.129"
+
+[workspace]
